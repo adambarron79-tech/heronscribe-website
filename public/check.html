@@ -165,16 +165,17 @@ h2{font-size:21px;color:var(--navy);margin-bottom:6px}
     $("own").textContent=(own===0?"None":fmt(own)+" h a week");
     $("yr").textContent=Math.round(wk*46).toLocaleString("en-AU")+" h";
     show("sr");
-    save(mins,own,cons);
+    if(!sent){sent=true;save(mins,own,cons);}
   }
-  $("go").onclick=function(){i=0;draw();show("sq")};
+  var busy=false, sent=false;
+  $("go").onclick=function(){i=0;sent=false;draw();show("sq")};
   $("opts").onclick=function(e){
-    var b=e.target.closest(".opt"); if(!b)return;
-    a[i]=Number(b.dataset.k); draw();
-    setTimeout(function(){ if(i<2){i++;draw()} else result(); },180);
+    var b=e.target.closest(".opt"); if(!b||busy)return;
+    busy=true; a[i]=Number(b.dataset.k); draw();
+    setTimeout(function(){ busy=false; if(i<2){i++;draw()} else result(); },180);
   };
   $("back").onclick=function(){ if(i>0){i--;draw()} else show("s0") };
-  $("redo").onclick=function(){a=[null,null,null];i=0;show("s0");$("copied").textContent=""};
+  $("redo").onclick=function(){a=[null,null,null];i=0;sent=false;show("s0");$("copied").textContent=""};
   $("share").onclick=function(){
     var url="https://heronscribe.app/check?src=share";
     var msg="How much paperwork follows you home? This 30-second check shows you: "+url;
