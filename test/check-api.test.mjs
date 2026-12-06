@@ -220,6 +220,6 @@ test('check.html sends the answers once, same origin, keepalive, with no new out
   assert.match(html, /if\s*\(sent\)\s*return/);
   assert.ok(!/<script[^>]+src=/i.test(html), 'no external script tags');
   assert.ok(!/document\.cookie|localStorage|sessionStorage/.test(html), 'no cookies or storage');
-  assert.match(html, /Your answers are saved anonymously, with no names\./);
+  assert.match(html, /Your answers are saved anonymously, with no names, to help us understand how much paperwork optometrists carry\./);
   assert.match(html, /https:\/\/heronscribe\.app\/check\?src=share/);
 });
