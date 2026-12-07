@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Lens Prescribing Survey · Heron</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: courteous, expert-to-expert, brisk. IDEA: a well-set clinical questionnaire card.
+   PICTURE: the question itself, large, one section at a time with a progress rule.
+   COLOUR/TYPE: white/ink, one clinical blue, duochrome rule; Atkinson Hyperlegible.
+   LAYOUT: single calm column, max 760px; sticky section nav and footer buttons. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1318);--panel:light-dark(#f3f5f8,#171c23);--ink:light-dark(#111820,#e9edf2);--mute:light-dark(#5b6675,#9aa6b4);--line:light-dark(#dde2e8,#2a323d);--acc:light-dark(#1747c9,#7da2ff);--accbg:light-dark(#e8eefc,#1a2442);--warn:light-dark(#8a4b00,#ffb45c);--warnbg:light-dark(#fff3df,#2c2112)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15}button,input,select,textarea{font:inherit;color:inherit}a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-top:6px solid;border-image:linear-gradient(90deg,#c8102e 50%,#00875a 50%) 1;padding:20px max(5vw,16px) 8px;max-width:820px;margin:0 auto}
+.top h1{font-size:clamp(26px,4vw,36px);text-wrap:balance}
+.top p{margin:8px 0 0;color:var(--mute)}
+.proto{display:inline-block;margin-top:10px;font-size:13px;padding:3px 10px;border-radius:12px;background:var(--warnbg);color:var(--warn)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+.nav .in{max-width:820px;margin:0 auto;display:flex;gap:6px;overflow-x:auto}
+.nav button{flex:none;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:var(--bg);cursor:pointer;font-size:15px}
+.nav button[aria-current=step]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.nav button.done::after{content:" ✓"}
+.bar{height:4px;background:var(--line);margin-top:8px;border-radius:2px;max-width:820px;margin-inline:auto}.bar i{display:block;height:100%;background:var(--acc);border-radius:2px;width:0}
+</style>
+<header class="top">
+  <h1>Soft contact lens prescribing survey</h1>
+  <p>Help us fit the best lens first time and keep patients in lenses. Your view on the best lenses for vision, comfort and handling. About 5 minutes. Skip anything you'd rather not answer.</p>
+</header>
+<nav class="nav" aria-label="Sections"><div class="in" id="nav"></div><div class="bar"><i id="bar"></i></div></nav>
+
+<style>
+main{max-width:820px;margin:0 auto;padding:16px max(5vw,16px) 120px}
+.sec[hidden]{display:none}
+.sec>h2{font-size:26px;margin:8px 0 4px}.sec>.lead{color:var(--mute);margin:0 0 16px}
+.q{border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;display:grid;gap:10px}
+.q.skipped{opacity:.55}.q.skipped .body{display:none}
+.qh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.qh h3{font-size:18px}.qh p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.skip{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--bg);cursor:pointer;font-size:14px}
+.skip[aria-pressed=true]{background:var(--panel);font-weight:700}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.picks{grid-template-columns:minmax(0,1fr)}}
+.picks label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+select,input[type=text],input[type=email],textarea{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px}
+textarea{min-height:90px;resize:vertical}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:22px;padding:8px 14px;cursor:pointer;min-height:44px;font-size:16px}
+.opts input{width:18px;height:18px;margin:0}
+.opts label:has(input:checked){border-color:var(--acc);background:var(--accbg)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.tabs button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--bg);cursor:pointer;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.grp{margin:10px 0}.grp h4{margin:0 0 6px;font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.consent{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border-radius:12px;padding:14px}
+.consent input{width:22px;height:22px;margin-top:2px;flex:none}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(5vw,16px)}
+.foot .in{max-width:820px;margin:0 auto;display:flex;gap:10px;justify-content:space-between}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn:disabled{opacity:.45;cursor:default}
+.done{border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:10px}
+.done pre{max-height:320px;overflow:auto;background:var(--panel);padding:12px;border-radius:10px;font-size:12px}
+.err{color:#b3261e;font-size:15px;margin:0}
+</style>
+<main id="main"></main>
+<div class="foot"><div class="in"><button class="btn" id="back" type="button">Back</button><button class="btn pri" id="next" type="button">Next</button></div></div>
+
+<script>
+{
+// ---- Lens catalogue (Australian market, Dec 2026). au:0 = Australian availability to confirm.
+const L=[
+ ['jj','ACUVUE OASYS MAX 1-Day','sph','1-day',1],['jj','ACUVUE OASYS 1-Day','sph','1-day',1],['jj','1-DAY ACUVUE MOIST','sph','1-day',1],['jj','ACUVUE OASYS (2-week)','sph','2-week',1],
+ ['al','TOTAL1','sph','1-day',1],['al','PRECISION1','sph','1-day',1],['al','DAILIES AquaComfort+','sph','1-day',1],['al','PRECISION7','sph','1-week',1],['al','TOTAL30','sph','monthly',1],['al','AIR OPTIX plus HydraGlyde','sph','monthly',1],['al','AIR OPTIX NIGHT & DAY AQUA','sph','monthly',1],
+ ['cv','MyDay','sph','1-day',1],['cv','clariti 1 day','sph','1-day',1],['cv','Proclear 1 day','sph','1-day',1],['cv','Biofinity / Biofinity XR','sph','monthly',1],['cv','Biofinity Energys','sph','monthly',1],['cv','cAir','sph','reusable',1],
+ ['bl','Biotrue ONEday','sph','1-day',1],['bl','ULTRA ONE DAY','sph','1-day',1],['bl','SofLens Daily Disposable','sph','1-day',1],['bl','ULTRA','sph','monthly',1],['bl','PureVision2 HD','sph','monthly',1],
+ ['jj','ACUVUE OASYS MAX 1-Day for ASTIGMATISM','tor','1-day',0],['jj','ACUVUE OASYS 1-Day for ASTIGMATISM','tor','1-day',1],['jj','1-DAY ACUVUE MOIST for ASTIGMATISM','tor','1-day',1],['jj','ACUVUE OASYS for ASTIGMATISM (2-week)','tor','2-week',1],
+ ['al','TOTAL1 for Astigmatism','tor','1-day',1],['al','PRECISION1 for Astigmatism','tor','1-day',1],['al','DAILIES AquaComfort+ Toric','tor','1-day',1],['al','PRECISION7 for Astigmatism','tor','1-week',1],['al','TOTAL30 for Astigmatism','tor','monthly',1],['al','AIR OPTIX plus HydraGlyde for Astigmatism','tor','monthly',1],
+ ['cv','MyDay toric','tor','1-day',1],['cv','clariti 1 day toric','tor','1-day',1],['cv','Biofinity toric / XR toric','tor','monthly',1],['cv','cAir toric','tor','reusable',1],
+ ['bl','Biotrue ONEday for Astigmatism','tor','1-day',0],['bl','ULTRA for Astigmatism','tor','monthly',0],['bl','SofLens Toric','tor','monthly',0],
+ ['jj','ACUVUE OASYS MAX 1-Day MULTIFOCAL','mf','1-day',1],['jj','1-DAY ACUVUE MOIST MULTIFOCAL','mf','1-day',1],['jj','ACUVUE OASYS MULTIFOCAL (2-week)','mf','2-week',1],
+ ['al','TOTAL1 Multifocal','mf','1-day',1],['al','DAILIES AquaComfort+ Multifocal','mf','1-day',1],['al','TOTAL30 Multifocal','mf','monthly',1],['al','AIR OPTIX plus HydraGlyde Multifocal','mf','monthly',1],
+ ['cv','MyDay multifocal','mf','1-day',1],['cv','clariti 1 day multifocal','mf','1-day',1],['cv','Proclear 1 day multifocal','mf','1-day',1],['cv','Biofinity multifocal','mf','monthly',1],['cv','Proclear multifocal','mf','monthly',1],
+ ['bl','Biotrue ONEday for Presbyopia','mf','1-day',1],['bl','ULTRA for Presbyopia','mf','monthly',1],['bl','PureVision2 for Presbyopia','mf','monthly',1],['bl','SofLens Multifocal','mf','monthly',0],
+ ['jj','ACUVUE OASYS MAX 1-Day MULTIFOCAL for ASTIGMATISM','tmf','1-day',0],['cv','Biofinity toric multifocal','tmf','monthly',1],['cv','Proclear multifocal toric','tmf','monthly',0],['bl','ULTRA Multifocal for Astigmatism','tmf','monthly',0],
+ ['jj','ACUVUE Abiliti 1-Day','mc','1-day',1],['cv','MiSight 1 day','mc','1-day',1],['cv','MyDay MiSight 1 day','mc','1-day',0],
+ ['jj','ACUVUE VITA','sph','monthly',0],['jj','ACUVUE VITA for ASTIGMATISM','tor','monthly',0],['cv','Avaira Vitality','sph','2-week',0],['cv','Avaira Vitality toric','tor','2-week',0],['cv','Proclear','sph','monthly',1],['cv','Proclear toric','tor','monthly',1],
+ ['bl','ULTRA ONE DAY Multifocal','mf','1-day',1],
+ ['mn','Miru 1day UpSide','sph','1-day',1],['mn','Miru 1day UpSide toric','tor','1-day',1],['mn','Miru 1day UpSide multifocal','mf','1-day',1],['mn','Miru 1day Flat Pack','sph','1-day',1],['mn','Miru 1day Flat Pack toric','tor','1-day',1],['mn','Miru 1month','sph','monthly',1],['mn','Miru 1month toric','tor','monthly',1],['mn','Miru 1month multifocal','mf','monthly',1],['mn','Miru 1month multifocal toric','tmf','monthly',0],
+ ['sd','SEED 1dayPure moisture','sph','1-day',0],['sd','SEED 1dayPure moisture for Astigmatism','tor','1-day',0],['sd','SEED 1dayPure EDOF','mf','1-day',1],
+ ['mn','Menicon Bloom Day','mc','1-day',1],['mk','MYLO (made to order)','mc','monthly',1]
+].map(([m,n,t,mod,au],i)=>({id:'L'+String(i+1).padStart(2,'0'),m,n,t,mod,au}));
+const MFR={jj:'Johnson & Johnson',al:'Alcon',cv:'CooperVision',bl:'Bausch + Lomb',mn:'Menicon',sd:'SEED',mk:"mark'ennovy"};
+const TYPES={mf:'Multifocal',tmf:'Toric multifocal',tor:'Toric',sph:'Spherical'};
+const CATS={
+ mf:[['dvis','Best distance vision'],['nvis','Best near vision'],['cft','Best end-of-day comfort'],['hnd','Easiest for a first-time wearer to handle']],
+ tmf:[['vis','Best vision (distance and near)'],['cft','Best end-of-day comfort']],
+ tor:[['stab','Most stable vision (least rotation)'],['cft','Best end-of-day comfort']],
+ sph:[['cft','Best end-of-day comfort'],['hnd','Easiest for a first-time wearer to handle']]
+};
+const SCEN=[['newPres','New presbyope, never worn contact lenses','mf tmf'],['estPres','Existing wearer becoming presbyopic','mf tmf'],['dryPres','Presbyope with dry eye or past lens discomfort','mf tmf'],['astPres','Presbyope with 1.00 D or more astigmatism','tmf mf'],['night','Presbyope who drives at night often','mf tmf'],['newSph','First-time wearer, no astigmatism','sph'],['newAst','First-time wearer with astigmatism','tor'],['child','Myopic child starting myopia control','mc']];
+const HAB=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opts=types=>Object.entries(MFR).map(([k,mn])=>{const ls=L.filter(l=>l.m===k&&types.split(' ').includes(l.t));return ls.length?`<optgroup label="${esc(mn)}">${ls.map(l=>`<option value="${l.id}">${esc(l.n)}${l.au?'':' *'}</option>`).join('')}</optgroup>`:''}).join('');
+const skipBtn=k=>`<button type="button" class="skip" data-skip="${k}" aria-pressed="false">Skip</button>`;
+
+// ---- State (draft kept in this browser only)
+let S={rank:{},scen:{},hab:{},avoid:[],avoidWhy:'',tip:'',comments:'',about:{},skips:{},consent:false};
+try{const d=JSON.parse(localStorage.getItem('clSurveyDraft')||'null');if(d)S={...S,...d}}catch(e){}
+const save=()=>{try{localStorage.setItem('clSurveyDraft',JSON.stringify(S))}catch(e){}};
+
+// ---- Sections
+const SECS=[['rank','Best lenses'],['scen','First choice'],['about','Finish']];
+let cur=0,curType='mf';
+const q=(k,title,sub,body)=>`<div class="q${S.skips[k]?' skipped':''}" data-q="${k}"><div class="qh"><div><h3>${esc(title)}</h3>${sub?`<p>${esc(sub)}</p>`:''}</div>${skipBtn(k)}</div><div class="body">${body}</div></div>`;
+function secRank(){
+  return`<section class="sec" id="s-rank"><h2>Best lenses</h2><p class="lead">Your best and second-best lens in each category. Skip anything you have no view on. * = Australian availability to confirm.</p>
+  <div class="tabs" role="tablist">${Object.entries(TYPES).map(([k,v])=>`<button type="button" role="tab" data-type="${k}" aria-selected="${k===curType}">${esc(v)}</button>`).join('')}</div>
+  ${Object.keys(TYPES).map(t=>`<div data-panel="${t}" ${t===curType?'':'hidden'}>${CATS[t].map(([c,lab])=>{const k=t+'.'+c;
+    return q(k,lab,TYPES[t]+' lenses',`<div class="picks" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[1,2].map(n=>`<label>${n===1?'Best':'2nd'}<select data-rank="${k}" data-pos="${n-1}"><option value="">—</option>${opts(t)}</select></label>`).join('')}</div>`)}).join('')}</div>`).join('')}</section>`;
+}
+function secScen(){
+  return`<section class="sec" id="s-scen"><h2>First choice</h2><p class="lead">The lens you'd fit first, to get it right first time.</p>
+  ${SCEN.map(([k,lab,ty])=>q('scen.'+k,lab,'',`<select data-scen="${k}" data-pos="0" aria-label="${esc(lab)}"><option value="">—</option>${opts(ty)}</select>`)).join('')}</section>`;
+}
+function secAbout(){
+  return`<section class="sec" id="s-about"><h2>Finish</h2><p class="lead">Two optional questions, then submit.</p>
+  ${HAB.map(([k,lab,os])=>q('hab.'+k,lab,'',`<div class="opts">${os.map(o=>`<label><input type="radio" name="hab-${k}" value="${esc(o)}">${esc(o)}</label>`).join('')}</div>`)).join('')}
+  ${q('avoid','Any lenses you avoid?','Only if you avoid them for a reason.',`<select multiple size="6" id="avoidSel" aria-label="Lenses you avoid">${opts('sph tor mf tmf mc')}</select><label class="note" for="avoidWhy">Why (optional)</label><textarea id="avoidWhy" data-text="avoidWhy" maxlength="1000" style="min-height:60px"></textarea>`)}
+  ${q('tip','What most improves first-fit success or reduces dropout for you?','Optional, one line.',`<textarea data-text="tip" maxlength="500" style="min-height:60px"></textarea>`)}
+  <div class="q"><div class="qh"><div><h3>Your name (optional)</h3><p>Kept separate from your answers; never shown in Heron's tools.</p></div></div><input type="text" id="nm" autocomplete="name" maxlength="120"><input type="email" id="em" hidden></div>
+  <label class="consent"><input type="checkbox" id="consent"><span>Use my answers, combined and anonymised, to guide lens suggestions in Heron Eyecare and HeronScribe tools.</span></label>
+  <p class="err" id="err" role="alert"></p></section>`;
+}
+$('main').innerHTML=secRank()+secScen()+secAbout()+'<section class="sec" id="s-done" hidden></section>';
+$('nav').innerHTML=SECS.map((s,i)=>`<button type="button" data-go="${i}">${i+1}. ${esc(s[1])}</button>`).join('');
+
+// ---- Restore draft into controls
+document.querySelectorAll('[data-rank]').forEach(s=>{s.value=(S.rank[s.dataset.rank]||[])[+s.dataset.pos]||''});
+document.querySelectorAll('[data-scen]').forEach(s=>{s.value=(S.scen[s.dataset.scen]||[])[+s.dataset.pos]||''});
+HAB.forEach(([k])=>{const v=S.hab[k];if(v)document.querySelectorAll(`[name="hab-${k}"]`).forEach(r=>{r.checked=r.value===v})});
+[...$('avoidSel').options].forEach(o=>{o.selected=S.avoid.includes(o.value)});
+document.querySelectorAll('[data-text]').forEach(t=>{t.value=S[t.dataset.text]||''});
+document.querySelectorAll('[data-skip]').forEach(b=>{b.setAttribute('aria-pressed',!!S.skips[b.dataset.skip])});
+$('consent').checked=!!S.consent;
+
+// ---- Events
+$('main').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.rank){const a=S.rank[t.dataset.rank]||['','',''];a[+t.dataset.pos]=t.value;S.rank[t.dataset.rank]=a}
+  else if(t.dataset.scen){const a=S.scen[t.dataset.scen]||['',''];a[+t.dataset.pos]=t.value;S.scen[t.dataset.scen]=a}
+  else if(t.name&&t.name.startsWith('hab-'))S.hab[t.name.slice(4)]=t.value;
+  else if(t.name&&t.name.startsWith('about-'))S.about[t.name.slice(6)]=t.value;
+  else if(t.id==='avoidSel'){S.avoid=[...t.selectedOptions].map(o=>o.value)}
+  else if(t.id==='consent')S.consent=t.checked;
+  save();progress()});
+$('main').addEventListener('input',e=>{const t=e.target;if(t.dataset.text){S[t.dataset.text]=t.value;save()}});
+$('main').addEventListener('click',e=>{
+  const sk=e.target.closest('[data-skip]');if(sk){const k=sk.dataset.skip,on=!S.skips[k];S.skips[k]=on;sk.setAttribute('aria-pressed',on);sk.closest('.q').classList.toggle('skipped',on);save();progress();return}
+  const tb=e.target.closest('[data-type]');if(tb){curType=tb.dataset.type;document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-selected',b===tb));document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==curType)}});
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+$('back').onclick=()=>go(cur-1);
+$('next').onclick=()=>cur<SECS.length-1?go(cur+1):submit();
+
+function answeredIn(i){const k=SECS[i][0];
+  if(k==='rank')return Object.values(S.rank).some(a=>a.some(Boolean));
+  if(k==='scen')return Object.values(S.scen).some(a=>a.some(Boolean));
+  return S.consent}
+function progress(){const n=SECS.filter((s,i)=>answeredIn(i)).length;$('bar').style.width=(n/SECS.length*100)+'%';
+  document.querySelectorAll('[data-go]').forEach((b,i)=>{b.classList.toggle('done',answeredIn(i));b.toggleAttribute('aria-current',i===cur);if(i===cur)b.setAttribute('aria-current','step')})}
+function go(i){if(i<0||i>=SECS.length)return;cur=i;SECS.forEach((s,j)=>{$('s-'+s[0]).hidden=j!==i});$('s-done').hidden=true;
+  $('back').disabled=i===0;$('next').textContent=i===SECS.length-1?'Submit':'Next';progress();window.scrollTo({top:0})}
+
+function payload(){
+  const clean=o=>Object.fromEntries(Object.entries(o).map(([k,a])=>[k,a.filter(Boolean)]).filter(([k,a])=>a.length));
+  return{survey:'cl-prescribing-v2',submittedAt:new Date().toISOString(),consent:true,
+    respondent:{name:$('nm').value.trim()||null},
+    answers:{rankings:clean(S.rank),firstChoice:Object.fromEntries(Object.entries(clean(S.scen)).map(([k,a])=>[k,a[0]])),habits:S.hab,avoid:S.avoid,avoidWhy:S.avoidWhy||null,tip:S.tip||null},
+    skipped:Object.keys(S.skips).filter(k=>S.skips[k]),
+    lensCatalogueVersion:'AU-2026-12b'};
+}
+let sending=false;
+async function submit(){
+  if(sending)return;
+  if(!$('consent').checked){$('err').textContent='Please tick the consent box to submit.';return}
+  $('err').textContent='';sending=true;$('next').disabled=true;$('next').textContent='Sending…';
+  const p=payload();let ok=false;
+  try{const r=await fetch('/api/survey',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),credentials:'omit'});ok=r.status===204}catch(e){}
+  sending=false;
+  if(!ok){$('next').disabled=false;$('next').textContent='Submit';$('err').textContent="That didn't send. Your answers are kept on this device; check your connection and press Submit again.";return}
+  try{localStorage.removeItem('clSurveyDraft')}catch(e){}
+  SECS.forEach(s=>{$('s-'+s[0]).hidden=true});const d=$('s-done');d.hidden=false;
+  d.innerHTML=`<div class="done"><h2>Thank you</h2><p>Your answers have been sent to Heron Eyecare. They'll be pooled with other clinicians' answers and shown only as an anonymised expert panel.</p><p class="note">Questions: <a href="mailto:help@heronscribe.app">help@heronscribe.app</a></p></div>`;
+  $('next').hidden=true;$('back').hidden=true;window.scrollTo({top:0});
+}
+go(0);
+}
+</script>
+</body>
+</html>
