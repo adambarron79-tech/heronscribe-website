@@ -165,9 +165,9 @@ h2{font-size:21px;color:var(--navy);margin-bottom:6px}
     $("own").textContent=(own===0?"None":fmt(own)+" h a week");
     $("yr").textContent=Math.round(wk*46).toLocaleString("en-AU")+" h";
     show("sr");
-    if(!sent){sent=true;save(mins,own,cons);}
+    save(mins,own,cons);
   }
-  var busy=false, sent=false;
+  var busy=false;
   $("go").onclick=function(){i=0;sent=false;draw();show("sq")};
   $("opts").onclick=function(e){
     var b=e.target.closest(".opt"); if(!b||busy)return;
