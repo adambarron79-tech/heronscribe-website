@@ -1,5 +1,7 @@
-// Static site, plus two small endpoints:
-// - POST /api/check saves the three Paperwork Check answers anonymously.
+// Static site, plus three small endpoints:
+// - POST /api/check saves the three Paperwork Check answers anonymously, or a
+//   before-and-after pair when the page sends "before" as well.
+// - POST /api/feedback saves the HeronScribe user survey (/feedback) anonymously.
 // - POST /api/survey saves one Heron contact lens prescribing survey response
 //   (unlisted page /cl-survey, sent to invited clinicians by email).
 // Everything else is served from public/ via the ASSETS binding.
@@ -66,6 +68,32 @@ function validate(data) {
   }
   row.src = typeof data.src === 'string' && SRC_PATTERN.test(data.src) ? data.src : null;
   return row;
+}
+
+// Calls one insert-only database function. Never logs; returns true if saved.
+async function callRpc(name, params, env) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_KEY) return false;
+  const headers = { 'Content-Type': 'application/json', apikey: env.SUPABASE_KEY, Prefer: 'return=minimal' };
+  if (env.SUPABASE_KEY.startsWith('eyJ')) headers.Authorization = `Bearer ${env.SUPABASE_KEY}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), SUPABASE_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/${name}`, {
+      method: 'POST', headers, body: JSON.stringify(params), signal: controller.signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function savePair(before, after, env) {
+  return callRpc('save_paperwork_pair', {
+    p_before_minutes: before.minutes_per_consult, p_before_own: before.own_time_hours, p_before_consults: before.consults_per_day,
+    p_after_minutes: after.minutes_per_consult, p_after_own: after.own_time_hours, p_after_consults: after.consults_per_day,
+  }, env);
 }
 
 async function saveRow(row, env) {
@@ -211,6 +239,61 @@ async function handleSurvey(request, env) {
   return (await saveSurvey(row, env)) ? empty(204) : empty(502);
 }
 
+// ---- HeronScribe user feedback (POST /api/feedback) ----
+// Fixed choices plus one short comment. No name or contact details.
+const FEEDBACK_ONE = {
+  use: ['every', 'most', 'some', 'stopped', 'not-yet'],
+  miss: ['very', 'somewhat', 'not'],
+  software: ['optomate-desktop', 'optomate-cloud', 'sunix', 'other'],
+};
+const FEEDBACK_MANY = {
+  helps: { max: 3, values: ['notes', 'letters', 'software-boxes', 'address-book', 'templates', 'tabs', 'nothing-yet'] },
+  slows: { max: 8, values: ['editing', 'recording', 'software', 'speed', 'letters', 'setup', 'price', 'nothing'] },
+};
+const FEEDBACK_MAX_BYTES = 4096;
+
+// Returns only the known answers, or null if anything is invalid or nothing was answered.
+function validateFeedback(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const out = {};
+  for (const [k, values] of Object.entries(FEEDBACK_ONE)) {
+    if (data[k] === undefined || data[k] === null) continue;
+    if (!values.includes(data[k])) return null;
+    out[k] = data[k];
+  }
+  for (const [k, { max, values }] of Object.entries(FEEDBACK_MANY)) {
+    if (data[k] === undefined || data[k] === null) continue;
+    if (!Array.isArray(data[k]) || data[k].length > max || !data[k].every((v) => values.includes(v))) return null;
+    if (data[k].length) out[k] = [...new Set(data[k])];
+  }
+  if (data.recommend !== undefined && data.recommend !== null) {
+    if (!Number.isInteger(data.recommend) || data.recommend < 0 || data.recommend > 10) return null;
+    out.recommend = data.recommend;
+  }
+  const fix = cleanText(data.fix, 500);
+  if (fix === undefined) return null;
+  if (fix) out.fix = fix;
+  return Object.keys(out).length ? out : null;
+}
+
+async function handleFeedback(request, env) {
+  if (request.method !== 'POST') return empty(405);
+  if (!originAllowed(request.headers.get('Origin'), env)) return empty(403);
+  const type = (request.headers.get('Content-Type') || '').toLowerCase();
+  if (!type.startsWith('application/json')) return empty(415);
+  const text = await readBody(request, FEEDBACK_MAX_BYTES);
+  if (text === null) return empty(413);
+  if (env.CHECK_LIMITER) {
+    const { success } = await env.CHECK_LIMITER.limit({ key: 'user-feedback' });
+    if (!success) return empty(429);
+  }
+  let data;
+  try { data = JSON.parse(text); } catch { return empty(400); }
+  const answers = validateFeedback(data);
+  if (!answers) return empty(400);
+  return (await callRpc('save_user_feedback', { p_answers: answers }, env)) ? empty(204) : empty(502);
+}
+
 async function handleCheck(request, env) {
   if (request.method !== 'POST') return empty(405);
   if (!originAllowed(request.headers.get('Origin'), env)) return empty(403);
@@ -226,6 +309,11 @@ async function handleCheck(request, env) {
   try { data = JSON.parse(text); } catch { return empty(400); }
   const row = validate(data);
   if (!row) return empty(400);
+  if (data.before !== undefined) {
+    const before = validate(data.before);
+    if (!before) return empty(400);
+    return (await savePair(before, row, env)) ? empty(204) : empty(502);
+  }
   return (await saveRow(row, env)) ? empty(204) : empty(502);
 }
 
@@ -234,6 +322,7 @@ export default {
     const path = new URL(request.url).pathname;
     if (path === '/api/check') return handleCheck(request, env);
     if (path === '/api/survey') return handleSurvey(request, env);
+    if (path === '/api/feedback') return handleFeedback(request, env);
     return env.ASSETS.fetch(request);
   },
 };
