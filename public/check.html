@@ -75,6 +75,14 @@ h2{font-size:21px;color:var(--navy);margin-bottom:6px}
 .foot.legal{margin-top:8px}
 .foot a{color:var(--muted)}
 .copied{color:var(--sky);font-size:14px;text-align:center;min-height:20px;margin-top:6px}
+.keep{background:var(--soft);border-radius:14px;padding:18px;margin-bottom:14px}
+.keep h3{font:600 17px/1.3 Poppins,sans-serif;color:var(--navy);margin:0 0 6px}
+.keep p{margin:0 0 14px;font-size:14.5px}
+.keep .btn.ghost{background:var(--card)}
+.ba{width:100%;border-collapse:collapse;margin:0 0 20px;font-variant-numeric:tabular-nums}
+.ba th,.ba td{padding:11px 0 11px 10px;border-bottom:1px solid var(--line);text-align:right;font-weight:600;white-space:nowrap}
+.ba th:first-child{text-align:left;padding-left:0;font-weight:400;white-space:normal}
+.ba thead th{color:var(--muted);font-size:14px;font-weight:500}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -86,8 +94,8 @@ h2{font-size:21px;color:var(--navy);margin-bottom:6px}
 
   <!-- Start -->
   <section class="card" id="s0">
-    <h1>How much paperwork follows you home?</h1>
-    <p class="lede">Three quick taps, about 30 seconds. See your own numbers straight away. No names, no sign-up.</p>
+    <h1 id="h">How much paperwork follows you home?</h1>
+    <p class="lede" id="lede">Three quick taps, about 30 seconds. See your own numbers straight away. No names, no sign-up.</p>
     <button class="btn" id="go" type="button">Start</button>
     <p class="note">Your answers are saved anonymously, with no names, to help us understand how much paperwork optometrists carry.</p>
   </section>
@@ -115,10 +123,36 @@ h2{font-size:21px;color:var(--navy);margin-bottom:6px}
       <p class="line">You take care of your patients. We'll take care of your paperwork.</p>
       <p class="steps">Trial it. Talk to it. Trust it.</p>
     </div>
-    <a class="btn sky" href="https://app.heronscribe.app">Try it free for 30 days</a>
+    <div class="keep" id="keep">
+      <h3>Starting with HeronScribe? Keep this as your “before”</h3>
+      <p>Take the check again after 30 days and see your two results side by side. Your numbers are held in your own link, so there's no account or email needed.</p>
+      <button class="btn" id="remind" type="button">Add a 30-day reminder to my calendar</button>
+      <button class="btn ghost" id="mylink" type="button">Copy my “after” link</button>
+      <div class="copied" id="kept" role="status" aria-live="polite"></div>
+    </div>
+    <a class="btn sky" id="cta" href="https://app.heronscribe.app">Try it free for 30 days</a>
     <button class="btn ghost" id="share" type="button">Send this check to a colleague</button>
     <div class="copied" id="copied" role="status" aria-live="polite"></div>
     <button class="back" id="redo" type="button">↺ Start again</button>
+  </section>
+
+  <!-- Before and after -->
+  <section class="card" id="sa" hidden>
+    <p class="hint" style="margin:0">Your before and after</p>
+    <div class="big" id="bab">0</div>
+    <p class="unit">minutes a consult on notes and letters</p>
+    <table class="ba">
+      <thead><tr><th scope="col"><span hidden>Measure</span></th><th scope="col">Before</th><th scope="col">Now</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Minutes a consult</th><td id="b1"></td><td id="n1"></td></tr>
+        <tr><th scope="row">Own time a week</th><td id="b2"></td><td id="n2"></td></tr>
+        <tr><th scope="row">Consults a clinic day</th><td id="b3"></td><td id="n3"></td></tr>
+      </tbody>
+    </table>
+    <div class="keep"><h3 id="bah"></h3><p id="bap" style="margin:0"></p></div>
+    <a class="btn" href="/feedback">Tell us what to fix or build next</a>
+    <button class="btn ghost" id="share2" type="button">Send this check to a colleague</button>
+    <div class="copied" id="copied2" role="status" aria-live="polite"></div>
   </section>
 
   <p class="foot">Based on your own estimates. Weeks are counted as 5 clinic days and a working year as 46 weeks.<br>heronscribe.app · By optometrists, for optometrists.</p>
@@ -138,15 +172,28 @@ h2{font-size:21px;color:var(--navy);margin-bottom:6px}
   ];
   var a=[null,null,null], i=0, sent=false, src=null;
   try{src=new URLSearchParams(location.search).get("src");if(src)src=src.slice(0,20)}catch(e){}
+  // A visitor's own "after" link holds their first answers: /check#after=10-2-16
+  // The part after # stays in their browser until they finish the second check.
+  var before=null;
+  try{
+    var m=/^#after=(\d+)-(\d+(?:\.\d)?)-(\d+)$/.exec(location.hash||"");
+    if(m){var b=[Number(m[1]),Number(m[2]),Number(m[3])];
+      if(b.every(function(v,k){return Q[k].o.some(function(o){return o[0]===v})}))before=b}
+  }catch(e){}
   // Saves the answers once per page load, anonymously. Never retried; never shows an error.
   function save(mins,own,cons){
     if(sent)return; sent=true;
     try{fetch("/api/check",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({minutes_per_consult:mins,own_time_hours:own,consults_per_day:cons,src:src}),
+      body:JSON.stringify(payload(mins,own,cons)),
       keepalive:true,credentials:"omit"}).catch(function(){})}catch(e){}
   }
+  function payload(mins,own,cons){
+    var p={minutes_per_consult:mins,own_time_hours:own,consults_per_day:cons,src:src};
+    if(before)p.before={minutes_per_consult:before[0],own_time_hours:before[1],consults_per_day:before[2]};
+    return p;
+  }
   var $=function(id){return document.getElementById(id)};
-  function show(id){["s0","sq","sr"].forEach(function(s){$(s).hidden=s!==id});window.scrollTo(0,0)}
+  function show(id){["s0","sq","sr","sa"].forEach(function(s){$(s).hidden=s!==id});window.scrollTo(0,0)}
   function draw(){
     var q=Q[i];
     $("qt").textContent=q.t; $("qh").textContent=q.h;
@@ -159,6 +206,8 @@ h2{font-size:21px;color:var(--navy);margin-bottom:6px}
   function fmt(n){return n>=10?Math.round(n).toString():(Math.round(n*2)/2).toString()}
   function result(){
     var mins=Q[0].o[a[0]][0], own=Q[1].o[a[1]][0], cons=Q[2].o[a[2]][0];
+    now=[mins,own,cons];
+    if(before){compare();save(mins,own,cons);return}
     var day=mins*cons/60, wk=day*5;
     $("wk").textContent=fmt(day);
     $("wkh").textContent=fmt(wk)+" h";
@@ -167,7 +216,47 @@ h2{font-size:21px;color:var(--navy);margin-bottom:6px}
     show("sr");
     save(mins,own,cons);
   }
-  var busy=false;
+  var busy=false, now=null;
+  function label(k,v){return Q[k].o.filter(function(o){return o[0]===v})[0][1]}
+  function compare(){
+    $("bab").textContent=before[0]===now[0]?String(now[0]):before[0]+" → "+now[0];
+    [0,1,2].forEach(function(k){$("b"+(k+1)).textContent=label(k,before[k]);$("n"+(k+1)).textContent=label(k,now[k])});
+    var less=now[0]<before[0]||now[1]<before[1], more=now[0]>before[0]||now[1]>before[1];
+    if(less&&!more){$("bah").textContent="Less paperwork, by your own estimate.";$("bap").textContent="We'd love to know what's helping, and what would help more."}
+    else if(less&&more){$("bah").textContent="Better in one place, not the other.";$("bap").textContent="Tell us where the time is still going and we'll look at how to fix it."}
+    else if(more){$("bah").textContent="That's not what we want for you.";$("bap").textContent="Tell us what's getting in the way, or email help@heronscribe.app and Adam or Hugh will help you sort it out."}
+    else{$("bah").textContent="No change yet.";$("bap").textContent="Tell us what's getting in the way, or email help@heronscribe.app and Adam or Hugh will help you get more from it."}
+    show("sa");
+  }
+  function afterLink(){return "https://heronscribe.app/check#after="+now.join("-")}
+  function two(n){return (n<10?"0":"")+n}
+  function ymd(d){return d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())}
+  function calendar(){
+    var d=new Date(); d.setDate(d.getDate()+30); var e=new Date(d); e.setDate(e.getDate()+1);
+    return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//HeronScribe//Paperwork Check//EN","BEGIN:VEVENT",
+      "UID:"+Date.now()+"@heronscribe.app","DTSTAMP:"+ymd(new Date())+"T000000Z","DTSTART;VALUE=DATE:"+ymd(d),"DTEND;VALUE=DATE:"+ymd(e),
+      "SUMMARY:Paperwork Check: see your before and after","DESCRIPTION:Three taps\\, about 30 seconds: "+afterLink(),"URL:"+afterLink(),
+      "END:VEVENT","END:VCALENDAR",""].join("\r\n");
+  }
+  $("remind").onclick=function(){
+    try{
+      var u=URL.createObjectURL(new Blob([calendar()],{type:"text/calendar"})), l=document.createElement("a");
+      l.href=u; l.download="paperwork-check-after.ics"; document.body.appendChild(l); l.click(); l.remove();
+      setTimeout(function(){URL.revokeObjectURL(u)},10000);
+      $("kept").textContent="Open the file to add it to your calendar. If nothing opens, copy your link instead.";
+    }catch(e){$("kept").textContent="Keep this link for 30 days' time: "+afterLink()}
+  };
+  $("mylink").onclick=function(){
+    var t=afterLink();
+    try{navigator.clipboard.writeText(t).then(function(){$("kept").textContent="Copied. Save it somewhere you'll find it in 30 days."},function(){$("kept").textContent=t})}
+    catch(e){$("kept").textContent=t}
+  };
+  if(before){
+    $("h").textContent="How much paperwork follows you home now?";
+    $("lede").textContent="Same three taps as last time, about 30 seconds. Then see your before and after side by side.";
+  }
+  if(window.addEventListener)window.addEventListener("hashchange",function(){location.reload()});
+  if(src==="new-user"){$("cta").textContent="Open HeronScribe"}
   $("go").onclick=function(){i=0;sent=false;draw();show("sq")};
   $("opts").onclick=function(e){
     var b=e.target.closest(".opt"); if(!b||busy)return;
@@ -176,19 +265,21 @@ h2{font-size:21px;color:var(--navy);margin-bottom:6px}
   };
   $("back").onclick=function(){ if(i>0){i--;draw()} else show("s0") };
   $("redo").onclick=function(){a=[null,null,null];i=0;sent=false;show("s0");$("copied").textContent=""};
-  $("share").onclick=function(){
+  $("share").onclick=function(){share("copied")};
+  $("share2").onclick=function(){share("copied2")};
+  function share(out){
     var url="https://heronscribe.app/check?src=share";
     var msg="How much paperwork follows you home? This 30-second check shows you: "+url;
     function copy(){
-      try{navigator.clipboard.writeText(msg).then(function(){$("copied").textContent="Link copied. Paste it into a message."},function(){$("copied").textContent=msg})}
-      catch(err){$("copied").textContent=msg}
+      try{navigator.clipboard.writeText(msg).then(function(){$(out).textContent="Link copied. Paste it into a message."},function(){$(out).textContent=msg})}
+      catch(err){$(out).textContent=msg}
     }
     // Phones: native share sheet. Elsewhere, or if sharing fails: copy to clipboard as before.
     if(navigator.share && window.matchMedia && window.matchMedia("(pointer: coarse)").matches){
       navigator.share({text:"How much paperwork follows you home? This 30-second check shows you:",url:url})
         .catch(function(err){ if(!err||err.name!=="AbortError") copy(); });
     } else copy();
-  };
+  }
 })();
 </script>
 </body>

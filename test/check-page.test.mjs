@@ -43,3 +43,31 @@ test('Start again sends the second run too', () => {
   assert.equal(p.sent.length, 2);
   assert.equal(p.sent[1].body.minutes_per_consult, 3);
 });
+
+test('an "after" link shows both results and sends the pair', () => {
+  const p = openPage({ hash: '#after=10-3.5-16' });
+  p.el('go').onclick(); p.answer(1, 1, 3);
+  assert.equal(p.el('sa').hidden, false);
+  assert.equal(p.el('sr').hidden, true);
+  assert.equal(p.el('bab').textContent, '10 → 5');
+  assert.equal(p.el('b2').textContent, '3–4 h');
+  assert.equal(p.el('n2').textContent, 'About 1 h');
+  assert.equal(p.el('bah').textContent, 'Less paperwork, by your own estimate.');
+  assert.deepEqual(p.sent[0].body.before, { minutes_per_consult: 10, own_time_hours: 3.5, consults_per_day: 16 });
+});
+
+test('no change, worse and mixed results are said plainly', () => {
+  const head = (hash, ...ks) => { const p = openPage({ hash }); p.el('go').onclick(); p.answer(...ks); return p.el('bah').textContent; };
+  assert.equal(head('#after=5-1-16', 1, 1, 3), 'No change yet.');
+  assert.equal(head('#after=5-1-16', 3, 1, 3), "That's not what we want for you.");
+  assert.equal(head('#after=5-1-16', 0, 3, 3), 'Better in one place, not the other.');
+});
+
+test('an "after" link with made-up numbers is ignored', () => {
+  for (const hash of ['#after=11-2-16', '#after=10-2', '#after=<b>-1-2', '#x']) {
+    const p = openPage({ hash });
+    p.el('go').onclick(); p.answer(3, 2, 3);
+    assert.equal(p.sent[0].body.before, undefined, hash);
+    assert.equal(p.el('sr').hidden, false);
+  }
+});

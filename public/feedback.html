@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HeronScribe user survey: what should we fix or build next?</title>
+<meta name="description" content="Seven quick questions, about two minutes. No names. Skip anything you like.">
+<link rel="canonical" href="https://heronscribe.app/feedback">
+
+<link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0A3570">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heronscribe.app/feedback">
+<meta property="og:title" content="HeronScribe user survey: what should we fix or build next?">
+<meta property="og:description" content="Seven quick questions, about two minutes. No names. Skip anything you like.">
+<meta property="og:image" content="https://heronscribe.app/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_AU">
+<meta property="og:site_name" content="HeronScribe">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HeronScribe user survey: what should we fix or build next?">
+<meta name="twitter:description" content="Seven quick questions, about two minutes. No names. Skip anything you like.">
+<meta name="twitter:image" content="https://heronscribe.app/assets/og-image.jpg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap">
+<style>
+:root{--navy:#0A3570;--sky:#0B84C6;--bg:#F4F7FB;--card:#fff;--ink:#0E2145;--muted:#566884;--line:#DAE3F0;--soft:#EAF1FA}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;
+  padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  min-height:100vh}
+.wrap{max-width:520px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.brand img{height:32px;width:auto;display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 20px}
+h1,h2{font-family:Poppins,sans-serif;margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:26px;color:var(--navy)}
+h2{font-size:21px;color:var(--navy);margin-bottom:6px}
+.lede{color:var(--muted);margin:10px 0 22px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px 18px;background:var(--navy);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer;text-align:center;text-decoration:none}
+.btn.sky{background:var(--sky)}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line);margin-top:10px}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:22px 0 24px;min-width:0}
+legend{float:left;width:100%;padding:0;font:600 18px/1.3 Poppins,sans-serif;color:var(--navy);margin-bottom:4px}
+legend+*{clear:both}
+.hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opts label{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px}
+.opts label:hover{background:var(--soft)}
+.opts label:has(input:checked){border-color:var(--sky);background:var(--soft)}
+.opts label:has(input:focus-visible),textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.opts label:has(input:disabled){opacity:.5;cursor:default}
+.opts input{width:19px;height:19px;margin:0;flex:none;accent-color:var(--sky)}
+.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.scale label{position:relative;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;min-height:46px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.scale input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.scale label:has(input:checked){background:var(--sky);border-color:var(--sky);color:#fff}
+.scale label:has(input:focus-visible){outline:3px solid var(--sky);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:6px}
+@media(max-width:420px){.scale{grid-template-columns:repeat(6,minmax(0,1fr))}}
+textarea{width:100%;min-height:104px;border:1px solid var(--line);border-radius:12px;padding:12px;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:var(--card);resize:vertical}
+.err{color:#B3261E;font-size:15px;margin:12px 0 0;min-height:22px}
+.btn:disabled{opacity:.6;cursor:default}
+.note{color:var(--muted);font-size:13.5px;margin:12px 0 0}
+.foot{color:var(--muted);font-size:12.5px;text-align:center;margin-top:16px}
+.foot a{color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="/" aria-label="HeronScribe home">
+    <img src="assets/logo.png" alt="HeronScribe" width="400" height="82">
+  </a>
+  <form class="card" id="f" novalidate>
+    <h1>What should we fix or build next?</h1>
+    <p class="lede">Seven quick questions, about two minutes. Skip anything you like. We read every answer.</p>
+    <fieldset>
+      <legend>1. How often do you use HeronScribe?</legend>
+      <div class="opts">
+        <label><input type="radio" name="use" value="every">Every consult</label>
+        <label><input type="radio" name="use" value="most">Most consults</label>
+        <label><input type="radio" name="use" value="some">Some consults</label>
+        <label><input type="radio" name="use" value="stopped">I tried it and stopped</label>
+        <label><input type="radio" name="use" value="not-yet">I haven't really started yet</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>2. What helps you most?</legend>
+      <p class="hint">Choose up to three.</p>
+      <div class="opts">
+        <label><input type="checkbox" name="helps" value="notes">Clinical notes</label>
+        <label><input type="checkbox" name="helps" value="letters">Referral and GP letters</label>
+        <label><input type="checkbox" name="helps" value="software-boxes">Text ready for Optomate or Sunix</label>
+        <label><input type="checkbox" name="helps" value="address-book">The address book</label>
+        <label><input type="checkbox" name="helps" value="templates">My own templates and style</label>
+        <label><input type="checkbox" name="helps" value="tabs">Running more than one consult at a time</label>
+        <label><input type="checkbox" name="helps" value="nothing-yet">Nothing yet</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>3. What slows you down?</legend>
+      <p class="hint">Choose any that apply.</p>
+      <div class="opts">
+        <label><input type="checkbox" name="slows" value="editing">Fixing or rewording notes</label>
+        <label><input type="checkbox" name="slows" value="letters">Fixing or rewording letters</label>
+        <label><input type="checkbox" name="slows" value="recording">Microphone or recording problems</label>
+        <label><input type="checkbox" name="slows" value="software">Getting text into my practice software</label>
+        <label><input type="checkbox" name="slows" value="speed">Waiting for notes or letters</label>
+        <label><input type="checkbox" name="slows" value="setup">Getting set up or learning how it works</label>
+        <label><input type="checkbox" name="slows" value="price">The price</label>
+        <label><input type="checkbox" name="slows" value="nothing">Nothing, it works well</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>4. If we could fix or build one thing next, what should it be?</legend>
+      <p class="hint">Please don't include any patient details.</p>
+      <textarea name="fix" maxlength="500" aria-label="One thing to fix or build next"></textarea>
+    </fieldset>
+    <fieldset>
+      <legend>5. Which practice software do you use?</legend>
+      <div class="opts">
+        <label><input type="radio" name="software" value="optomate-desktop">Optomate on a computer or server</label>
+        <label><input type="radio" name="software" value="optomate-cloud">Optomate Cloud, in a browser</label>
+        <label><input type="radio" name="software" value="sunix">Sunix</label>
+        <label><input type="radio" name="software" value="other">Something else</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>6. How would you feel if you could no longer use HeronScribe?</legend>
+      <div class="opts">
+        <label><input type="radio" name="miss" value="very">Very disappointed</label>
+        <label><input type="radio" name="miss" value="somewhat">Somewhat disappointed</label>
+        <label><input type="radio" name="miss" value="not">Not disappointed</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>7. How likely are you to recommend HeronScribe to another optometrist?</legend>
+      <div class="scale"><label><input type="radio" name="recommend" value="0" aria-label="0 out of 10">0</label><label><input type="radio" name="recommend" value="1" aria-label="1 out of 10">1</label><label><input type="radio" name="recommend" value="2" aria-label="2 out of 10">2</label><label><input type="radio" name="recommend" value="3" aria-label="3 out of 10">3</label><label><input type="radio" name="recommend" value="4" aria-label="4 out of 10">4</label><label><input type="radio" name="recommend" value="5" aria-label="5 out of 10">5</label><label><input type="radio" name="recommend" value="6" aria-label="6 out of 10">6</label><label><input type="radio" name="recommend" value="7" aria-label="7 out of 10">7</label><label><input type="radio" name="recommend" value="8" aria-label="8 out of 10">8</label><label><input type="radio" name="recommend" value="9" aria-label="9 out of 10">9</label><label><input type="radio" name="recommend" value="10" aria-label="10 out of 10">10</label></div>
+      <div class="ends"><span>0: not likely</span><span>10: very likely</span></div>
+    </fieldset>
+    <button class="btn" id="send" type="submit">Send my answers</button>
+    <p class="err" id="err" role="alert"></p>
+    <p class="note">Your answers are saved with no name or email, so we can't reply to you from here. If you'd like a reply, email <a href="mailto:help@heronscribe.app">help@heronscribe.app</a>.</p>
+  </form>
+  <section class="card" id="done" tabindex="-1" hidden>
+    <h1>Thank you</h1>
+    <p class="lede" style="margin-bottom:18px">Your answers help us decide what to fix and build next. If something's getting in your way today, email <a href="mailto:help@heronscribe.app">help@heronscribe.app</a> and Adam or Hugh will help.</p>
+    <a class="btn" href="https://app.heronscribe.app">Open HeronScribe</a>
+  </section>
+  <!-- LEGAL LINKS: same versioned app pages as index.html. When the documents are re-issued, update both pages. -->
+  <p class="foot legal"><a href="https://app.heronscribe.app/legal/privacy-policy-2026-10-29.html" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://app.heronscribe.app/legal/terms-of-service-2026-11-02.html" target="_blank" rel="noopener">Terms of Service</a> · <a href="https://app.heronscribe.app/legal/dpa-2026-10-29.html" target="_blank" rel="noopener">Data Processing Agreement</a></p>
+</div>
+
+<script>
+(function(){
+  var f=document.getElementById("f"), err=document.getElementById("err"), send=document.getElementById("send"), busy=false;
+  function picked(n){return Array.prototype.map.call(f.querySelectorAll('[name="'+n+'"]:checked'),function(i){return i.value})}
+  // "Up to three": once three are ticked, the rest wait until one is cleared.
+  f.addEventListener("change",function(e){
+    if(e.target.name!=="helps")return;
+    var full=picked("helps").length>=3;
+    f.querySelectorAll('[name="helps"]').forEach(function(i){i.disabled=full&&!i.checked});
+  });
+  f.addEventListener("submit",function(e){
+    e.preventDefault(); if(busy)return;
+    var a={};
+    ["use","miss","software"].forEach(function(n){var v=picked(n);if(v.length)a[n]=v[0]});
+    ["helps","slows"].forEach(function(n){var v=picked(n);if(v.length)a[n]=v});
+    var r=picked("recommend"); if(r.length)a.recommend=Number(r[0]);
+    var t=f.elements.fix.value.trim(); if(t)a.fix=t;
+    if(!Object.keys(a).length){err.textContent="Please answer at least one question.";return}
+    err.textContent=""; busy=true; send.disabled=true; send.textContent="Sending…";
+    fetch("/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(a),credentials:"omit"})
+      .then(function(res){return res.status===204},function(){return false})
+      .then(function(ok){
+        busy=false; send.disabled=false; send.textContent="Send my answers";
+        if(!ok){err.textContent="That didn't send. Your answers are still here, so please try again in a moment.";return}
+        f.hidden=true; var d=document.getElementById("done"); d.hidden=false; window.scrollTo(0,0); d.focus();
+      });
+  });
+})();
+</script>
+</body>
+</html>
