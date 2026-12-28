@@ -9,7 +9,7 @@ const GOOD = {
   survey: 'cl-prescribing-v2', submittedAt: '2026-12-07T05:00:00Z', consent: true,
   respondent: { name: 'Dr Test' },
   answers: { rankings: { 'mf.nvis': ['L40', 'L50'] }, firstChoice: { newPres: 'L40' }, habits: {}, avoid: ['L55'], avoidWhy: 'Rotates', tip: null },
-  skipped: ['tor.stab'], lensCatalogueVersion: 'AU-2026-12b',
+  skipped: ['tor.stab'], lensCatalogueVersion: 'AU-2026-12c',
 };
 let calls, status, realFetch;
 const env = (x = {}) => ({ SUPABASE_URL: 'https://fictional.supabase.co', SUPABASE_KEY: 'sb_publishable_fictional', ASSETS: { fetch: async () => new Response('asset') }, ...x });
@@ -28,7 +28,7 @@ test('valid response: 204, one RPC call with cleaned answers only', async () => 
   const body = JSON.parse(calls[0].init.body);
   assert.deepEqual(body, {
     p_answers: { rankings: { 'mf.nvis': ['L40', 'L50'] }, firstChoice: { newPres: 'L40' }, avoid: ['L55'], avoidWhy: 'Rotates', tip: null, skipped: ['tor.stab'] },
-    p_name: 'Dr Test', p_catalogue: 'AU-2026-12b',
+    p_name: 'Dr Test', p_catalogue: 'AU-2026-12c',
   });
 });
 test('no consent: 400 and nothing saved', async () => {

@@ -84,4 +84,4 @@ Full order of steps: see the Go-Live Checklist document.
 ## Contact lens prescribing survey (unlisted)
 - Page: `public/cl-survey.html` → https://heronscribe.app/cl-survey (noindex; not linked from the site or sitemap; shared by email with invited clinicians).
 - Endpoint: `POST /api/survey` in `src/worker.js` validates the answers (lens ids L01–L99, short free text, optional name) and saves them through the insert-only database function `save_cl_survey()`, using the same `SUPABASE_URL` / `SUPABASE_KEY` Worker secrets as the Paperwork Check.
-- Database: run `db/2026-12-07_cl_survey_responses.sql` once in the website Supabase project's SQL editor. Read results in the Supabase dashboard (table `cl_survey_responses`).
+- Database: run `db/2026-12-07_cl_survey_responses.sql` once in the website Supabase project's SQL editor. Read results by pasting `db/cl_survey_results.sql` into the SQL editor (hidden until 3 or more replies).

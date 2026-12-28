@@ -30,7 +30,7 @@ revoke all on table public.cl_survey_responses from anon, authenticated;
 create or replace function public.save_cl_survey(
   p_answers   jsonb,
   p_name      text default null,
-  p_catalogue text default 'AU-2026-12b'
+  p_catalogue text default 'AU-2026-12c'
 ) returns void
 language sql
 security definer

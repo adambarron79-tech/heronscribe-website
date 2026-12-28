@@ -90,11 +90,11 @@ const L=[
  ['jj','ACUVUE OASYS MAX 1-Day for ASTIGMATISM','tor','1-day',0],['jj','ACUVUE OASYS 1-Day for ASTIGMATISM','tor','1-day',1],['jj','1-DAY ACUVUE MOIST for ASTIGMATISM','tor','1-day',1],['jj','ACUVUE OASYS for ASTIGMATISM (2-week)','tor','2-week',1],
  ['al','TOTAL1 for Astigmatism','tor','1-day',1],['al','PRECISION1 for Astigmatism','tor','1-day',1],['al','DAILIES AquaComfort+ Toric','tor','1-day',1],['al','PRECISION7 for Astigmatism','tor','1-week',1],['al','TOTAL30 for Astigmatism','tor','monthly',1],['al','AIR OPTIX plus HydraGlyde for Astigmatism','tor','monthly',1],
  ['cv','MyDay toric','tor','1-day',1],['cv','clariti 1 day toric','tor','1-day',1],['cv','Biofinity toric / XR toric','tor','monthly',1],['cv','cAir toric','tor','reusable',1],
- ['bl','Biotrue ONEday for Astigmatism','tor','1-day',0],['bl','ULTRA for Astigmatism','tor','monthly',0],['bl','SofLens Toric','tor','monthly',0],
+ ['bl','Biotrue ONEday for Astigmatism','tor','1-day',1],['bl','ULTRA for Astigmatism','tor','monthly',1],['bl','SofLens Toric','tor','2-week',1],
  ['jj','ACUVUE OASYS MAX 1-Day MULTIFOCAL','mf','1-day',1],['jj','1-DAY ACUVUE MOIST MULTIFOCAL','mf','1-day',1],['jj','ACUVUE OASYS MULTIFOCAL (2-week)','mf','2-week',1],
  ['al','TOTAL1 Multifocal','mf','1-day',1],['al','DAILIES AquaComfort+ Multifocal','mf','1-day',1],['al','TOTAL30 Multifocal','mf','monthly',1],['al','AIR OPTIX plus HydraGlyde Multifocal','mf','monthly',1],
  ['cv','MyDay multifocal','mf','1-day',1],['cv','clariti 1 day multifocal','mf','1-day',1],['cv','Proclear 1 day multifocal','mf','1-day',1],['cv','Biofinity multifocal','mf','monthly',1],['cv','Proclear multifocal','mf','monthly',1],
- ['bl','Biotrue ONEday for Presbyopia','mf','1-day',1],['bl','ULTRA for Presbyopia','mf','monthly',1],['bl','PureVision2 for Presbyopia','mf','monthly',1],['bl','SofLens Multifocal','mf','monthly',0],
+ ['bl','Biotrue ONEday for Presbyopia','mf','1-day',1],['bl','ULTRA for Presbyopia','mf','monthly',1],['bl','PureVision2 for Presbyopia','mf','monthly',1],['bl','SofLens Multifocal','mf','monthly',1],
  ['jj','ACUVUE OASYS MAX 1-Day MULTIFOCAL for ASTIGMATISM','tmf','1-day',0],['cv','Biofinity toric multifocal','tmf','monthly',1],['cv','Proclear multifocal toric','tmf','monthly',0],['bl','ULTRA Multifocal for Astigmatism','tmf','monthly',0],
  ['jj','ACUVUE Abiliti 1-Day','mc','1-day',1],['cv','MiSight 1 day','mc','1-day',1],['cv','MyDay MiSight 1 day','mc','1-day',0],
  ['jj','ACUVUE VITA','sph','monthly',0],['jj','ACUVUE VITA for ASTIGMATISM','tor','monthly',0],['cv','Avaira Vitality','sph','2-week',0],['cv','Avaira Vitality toric','tor','2-week',0],['cv','Proclear','sph','monthly',1],['cv','Proclear toric','tor','monthly',1],
@@ -142,8 +142,9 @@ function secAbout(){
   ${HAB.map(([k,lab,os])=>q('hab.'+k,lab,'',`<div class="opts">${os.map(o=>`<label><input type="radio" name="hab-${k}" value="${esc(o)}">${esc(o)}</label>`).join('')}</div>`)).join('')}
   ${q('avoid','Any lenses you avoid?','Only if you avoid them for a reason.',`<select multiple size="6" id="avoidSel" aria-label="Lenses you avoid">${opts('sph tor mf tmf mc')}</select><label class="note" for="avoidWhy">Why (optional)</label><textarea id="avoidWhy" data-text="avoidWhy" maxlength="1000" style="min-height:60px"></textarea>`)}
   ${q('tip','What most improves first-fit success or reduces dropout for you?','Optional, one line.',`<textarea data-text="tip" maxlength="500" style="min-height:60px"></textarea>`)}
-  <div class="q"><div class="qh"><div><h3>Your name (optional)</h3><p>Kept separate from your answers; never shown in Heron's tools.</p></div></div><input type="text" id="nm" autocomplete="name" maxlength="120"><input type="email" id="em" hidden></div>
+  <div class="q"><div class="qh"><div><h3>Your name (optional)</h3><p>So Heron knows who has replied. Only Heron sees it, and it's never shown with the results.</p></div></div><input type="text" id="nm" autocomplete="name" maxlength="120"></div>
   <label class="consent"><input type="checkbox" id="consent"><span>Use my answers, combined and anonymised, to guide lens suggestions in Heron Eyecare and HeronScribe tools.</span></label>
+  <p class="note">Please don't include any patient details. We save your answers, and your name if you give it. <a href="https://app.heronscribe.app/legal/privacy-policy-2026-10-29.html" target="_blank" rel="noopener">Privacy Policy</a></p>
   <p class="err" id="err" role="alert"></p></section>`;
 }
 $('main').innerHTML=secRank()+secScen()+secAbout()+'<section class="sec" id="s-done" hidden></section>';
@@ -170,10 +171,16 @@ $('main').addEventListener('change',e=>{const t=e.target;
 $('main').addEventListener('input',e=>{const t=e.target;if(t.dataset.text){S[t.dataset.text]=t.value;save()}});
 $('main').addEventListener('click',e=>{
   const sk=e.target.closest('[data-skip]');if(sk){const k=sk.dataset.skip,on=!S.skips[k];S.skips[k]=on;sk.setAttribute('aria-pressed',on);sk.closest('.q').classList.toggle('skipped',on);save();progress();return}
-  const tb=e.target.closest('[data-type]');if(tb){curType=tb.dataset.type;document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-selected',b===tb));document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==curType)}});
+  const tb=e.target.closest('[data-type]');if(tb)showType(tb.dataset.type)});
+const TKEYS=Object.keys(TYPES);
+function showType(t){curType=t;document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-selected',b.dataset.type===t));document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==t);buttons();window.scrollTo({top:0})}
+function step(d){const j=TKEYS.indexOf(curType)+d;if(cur===0&&j>=0&&j<TKEYS.length)return showType(TKEYS[j]);
+  if(d>0&&cur===SECS.length-1)return submit();if(cur+d===0)showType(TKEYS[TKEYS.length-1]);go(cur+d)}
+function buttons(){$('back').disabled=cur===0&&curType===TKEYS[0];
+  $('next').textContent=cur===SECS.length-1?'Submit':cur===0&&curType!==TKEYS[TKEYS.length-1]?'Next: '+TYPES[TKEYS[TKEYS.indexOf(curType)+1]]:'Next'}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
-$('back').onclick=()=>go(cur-1);
-$('next').onclick=()=>cur<SECS.length-1?go(cur+1):submit();
+$('back').onclick=()=>step(-1);
+$('next').onclick=()=>step(1);
 
 function answeredIn(i){const k=SECS[i][0];
   if(k==='rank')return Object.values(S.rank).some(a=>a.some(Boolean));
@@ -182,15 +189,15 @@ function answeredIn(i){const k=SECS[i][0];
 function progress(){const n=SECS.filter((s,i)=>answeredIn(i)).length;$('bar').style.width=(n/SECS.length*100)+'%';
   document.querySelectorAll('[data-go]').forEach((b,i)=>{b.classList.toggle('done',answeredIn(i));b.toggleAttribute('aria-current',i===cur);if(i===cur)b.setAttribute('aria-current','step')})}
 function go(i){if(i<0||i>=SECS.length)return;cur=i;SECS.forEach((s,j)=>{$('s-'+s[0]).hidden=j!==i});$('s-done').hidden=true;
-  $('back').disabled=i===0;$('next').textContent=i===SECS.length-1?'Submit':'Next';progress();window.scrollTo({top:0})}
+  buttons();progress();window.scrollTo({top:0})}
 
 function payload(){
-  const clean=o=>Object.fromEntries(Object.entries(o).map(([k,a])=>[k,a.filter(Boolean)]).filter(([k,a])=>a.length));
+  const clean=(o,pre='')=>Object.fromEntries(Object.entries(o).filter(([k])=>!S.skips[pre+k]).map(([k,a])=>[k,a.filter(Boolean)]).filter(([k,a])=>a.length));
   return{survey:'cl-prescribing-v2',submittedAt:new Date().toISOString(),consent:true,
     respondent:{name:$('nm').value.trim()||null},
-    answers:{rankings:clean(S.rank),firstChoice:Object.fromEntries(Object.entries(clean(S.scen)).map(([k,a])=>[k,a[0]])),habits:S.hab,avoid:S.avoid,avoidWhy:S.avoidWhy||null,tip:S.tip||null},
+    answers:{rankings:clean(S.rank),firstChoice:Object.fromEntries(Object.entries(clean(S.scen,'scen.')).map(([k,a])=>[k,a[0]])),habits:S.hab,avoid:S.skips.avoid?[]:S.avoid,avoidWhy:S.skips.avoid?null:S.avoidWhy||null,tip:S.skips.tip?null:S.tip||null},
     skipped:Object.keys(S.skips).filter(k=>S.skips[k]),
-    lensCatalogueVersion:'AU-2026-12b'};
+    lensCatalogueVersion:'AU-2026-12c'};
 }
 let sending=false;
 async function submit(){
