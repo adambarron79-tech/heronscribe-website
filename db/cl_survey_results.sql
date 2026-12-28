@@ -289,9 +289,8 @@ where n.c >= 3
 group by 1 order by 2 desc, 1;
 
 -- 5. Reasons and tips, without names, in random order
-select 'avoid' as kind, answers->>'avoidWhy' as comment from public.cl_survey_responses
-where answers->>'avoidWhy' is not null and (select count(*) from public.cl_survey_responses) >= 3
-union all
-select 'tip', answers->>'tip' from public.cl_survey_responses
-where answers->>'tip' is not null and (select count(*) from public.cl_survey_responses) >= 3
+select c.kind, c.comment
+from public.cl_survey_responses s
+cross join lateral (values ('avoid', s.answers->>'avoidWhy'), ('tip', s.answers->>'tip')) c(kind, comment)
+where c.comment is not null and (select count(*) from public.cl_survey_responses) >= 3
 order by random();
